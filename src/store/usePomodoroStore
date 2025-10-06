@@ -1,0 +1,112 @@
+﻿import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+const POMODORO_DEFAULT = 25 * 60;
+const SHORT_BREAK_DEFAULT = 5 * 60;
+const LONG_BREAK_DEFAULT = 15 * 60;
+
+export const usePomodoroStore = create(
+  persist(
+    (set, get) => ({
+      timerMode: 'pomodoro', // 'pomodoro', 'shortBreak', 'longBreak'
+      pomodoroDuration: POMODORO_DEFAULT,
+      shortBreakDuration: SHORT_BREAK_DEFAULT,
+      longBreakDuration: LONG_BREAK_DEFAULT,
+      
+      isRunning: false,
+      timeRemaining: POMODORO_DEFAULT,
+      
+      sessionsCompleted: 0, // Pomodoros completed in current cycle (resets after long break)
+      totalPomodoros: 0, // Total pomodoros ever completed
+      totalTimeSpent: 0, // Total seconds spent across all modes
+      
+      history: [], // [{ id, type, duration, timestamp }]
+
+      // Actions
+      setTimerMode: (mode) => {
+        const { pomodoroDuration, shortBreakDuration, longBreakDuration } = get();
+        let newTime = 0;
+        if (mode === 'pomodoro') newTime = pomodoroDuration;
+        else if (mode === 'shortBreak') newTime = shortBreakDuration;
+        else if (mode === 'longBreak') newTime = longBreakDuration;
+        
+        set({
+          timerMode: mode,
+          timeRemaining: newTime,
+          isRunning: false // Always pause when mode changes manually
+        });
+      },
+
+      setTimeRemaining: (time) => set({ timeRemaining: time }),
+      
+      startTimer: () => set({ isRunning: true }),
+      pauseTimer: () => set({ isRunning: false }),
+      
+      resetTimer: () => {
+        const { timerMode, pomodoroDuration, shortBreakDuration, longBreakDuration } = get();
+        let newTime = 0;
+        if (timerMode === 'pomodoro') newTime = pomodoroDuration;
+        else if (timerMode === 'shortBreak') newTime = shortBreakDuration;
+        else if (timerMode === 'longBreak') newTime = longBreakDuration;
+        
+        set({
+          isRunning: false,
+          timeRemaining: newTime
+        });
+      },
+
+      completeSession: () => {
+        const { timerMode, pomodoroDuration, shortBreakDuration, longBreakDuration, sessionsCompleted, totalTimeSpent } = get();
+        let sessionDuration = 0;
+        let newSessionsCompleted = sessionsCompleted;
+        let newTotalPomodoros = get().totalPomodoros;
+        let nextMode = 'pomodoro';
+
+        if (timerMode === 'pomodoro') {
+          sessionDuration = pomodoroDuration;
+          newSessionsCompleted += 1;
+          newTotalPomodoros += 1;
+          if (newSessionsCompleted % 4 === 0) {
+            nextMode = 'longBreak';
+          } else {
+            nextMode = 'shortBreak';
+          }
+        } else if (timerMode === 'shortBreak') {
+          sessionDuration = shortBreakDuration;
+          nextMode = 'pomodoro';
+        } else if (timerMode === 'longBreak') {
+          sessionDuration = longBreakDuration;
+          newSessionsCompleted = 0; // Reset cycle after long break
+          nextMode = 'pomodoro';
+        }
+
+        set({
+          isRunning: false,
+          sessionsCompleted: newSessionsCompleted,
+          totalPomodoros: newTotalPomodoros,
+          totalTimeSpent: totalTimeSpent + sessionDuration,
+          history: [...get().history, { id: Date.now(), type: timerMode, duration: sessionDuration, timestamp: Date.now() }]
+        });
+        get().setTimerMode(nextMode); // Automatically switch mode and set timeRemaining
+      },
+
+      setDurations: ({ pomodoro, shortBreak, longBreak }) => {
+        set({
+          pomodoroDuration: pomodoro * 60,
+          shortBreakDuration: shortBreak * 60,
+          longBreakDuration: longBreak * 60,
+        });
+        // If current mode is one of these, update timeRemaining immediately
+        const { timerMode } = get();
+        if (timerMode === 'pomodoro') get().setTimeRemaining(pomodoro * 60);
+        else if (timerMode === 'shortBreak') get().setTimeRemaining(shortBreak * 60);
+        else if (timerMode === 'longBreak') get().setTimeRemaining(longBreak * 60);
+      },
+    }),
+    {
+      name: 'pomodoro-storage', // unique name
+      getStorage: () => localStorage, // (optional) by default, 'localStorage' is used
+    }
+  )
+);
+

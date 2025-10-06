@@ -1,0 +1,161 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+:root {
+  --pomodoro-bg-start: #ff7e5f;
+  --pomodoro-bg-end: #feb47b;
+  --short-break-bg-start: #6a82fb;
+  --short-break-bg-end: #fc5c7d;
+  --long-break-bg-start: #00c6ff;
+  --long-break-bg-end: #0072ff;
+  --text-color: #fff;
+  --primary-button-bg: rgba(255, 255, 255, 0.2);
+  --primary-button-hover-bg: rgba(255, 255, 255, 0.3);
+  --secondary-button-bg: rgba(0, 0, 0, 0.2);
+  --secondary-button-hover-bg: rgba(0, 0, 0, 0.3);
+  --card-bg: rgba(255, 255, 255, 0.1);
+  --shadow-light: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+  --shadow-medium: rgba(0, 0, 0, 0.2) 0px 8px 24px;
+  --shadow-strong: rgba(0, 0, 0, 0.3) 0px 10px 30px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--text-color);
+  transition: background-color 0.5s ease;
+}
+
+.app {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--pomodoro-bg-start), var(--pomodoro-bg-end));
+  transition: background 0.8s ease-in-out;
+}
+
+.app.pomodoro {
+  background: linear-gradient(135deg, var(--pomodoro-bg-start), var(--pomodoro-bg-end));
+}
+.app.shortBreak {
+  background: linear-gradient(135deg, var(--short-break-bg-start), var(--short-break-bg-end));
+}
+.app.longBreak {
+  background: linear-gradient(135deg, var(--long-break-bg-start), var(--long-break-bg-end));
+}
+
+.container {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 30px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: var(--shadow-strong);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  position: relative;
+}
+
+h1 {
+  font-size: 2.2em;
+  font-weight: 700;
+  margin-bottom: 15px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.timer-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Buttons Base */
+button {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1em;
+  font-weight: 600;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--text-color);
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-light);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-medium);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-light);
+}
+
+.primary-button {
+  background-color: var(--primary-button-bg);
+}
+
+.primary-button:hover {
+  background-color: var(--primary-button-hover-bg);
+}
+
+.secondary-button {
+  background-color: var(--secondary-button-bg);
+}
+
+.secondary-button:hover {
+  background-color: var(--secondary-button-hover-bg);
+}
+
+.settings-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 1.8em;
+  cursor: pointer;
+  color: var(--text-color);
+  opacity: 0.7;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  padding: 5px;
+  box-shadow: none;
+}
+
+.settings-button:hover {
+  opacity: 1;
+  transform: rotate(30deg) translateY(-2px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .container {
+    padding: 20px;
+    gap: 20px;
+  }
+
+  h1 {
+    font-size: 1.8em;
+    margin-bottom: 10px;
+  }
+
+  .settings-button {
+    font-size: 1.5em;
+    top: 15px;
+    right: 15px;
+  }
+}
+
